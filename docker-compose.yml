@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: lead-management-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongodb:27017/lead_management
+      - JWT_SECRET=your_super_secret_jwt_key_here_make_it_long_and_complex_for_production
+      - JWT_EXPIRE=7d
+      - BCRYPT_ROUNDS=12
+    depends_on:
+      - mongodb
+    networks:
+      - lead-management-network
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:6.0
+    container_name: lead-management-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=lead_management
+    networks:
+      - lead-management-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+
+networks:
+  lead-management-network:
+    driver: bridge
